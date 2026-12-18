@@ -8,7 +8,7 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { if (sessionStorage.getItem("extreme_auth_token")) navigate("/painel", { replace: true }); }, [navigate]);
+  useEffect(() => { if (sessionStorage.getItem("kaibez_auth_token")) navigate("/painel", { replace: true }); }, [navigate]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setLoading(true); setError("");
@@ -16,7 +16,7 @@ function LoginPage() {
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/auth/login/`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: data.get("username"), password: data.get("password") }) });
       if (!response.ok) throw new Error("Usuário ou senha inválidos.");
-      const result = await response.json(); sessionStorage.setItem("extreme_auth_token", result.token); navigate("/painel", { replace: true });
+      const result = await response.json(); sessionStorage.setItem("kaibez_auth_token", result.token); navigate("/painel", { replace: true });
     } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível entrar. Tente novamente."); }
     finally { setLoading(false); }
   }
@@ -26,8 +26,8 @@ function LoginPage() {
 
 function ProtectedDashboard() {
   const navigate = useNavigate();
-  if (!sessionStorage.getItem("extreme_auth_token")) return <Navigate to="/login" replace/>;
-  return <Dashboard onExit={() => { sessionStorage.removeItem("extreme_auth_token"); navigate("/login", { replace: true }); }}/>;
+  if (!sessionStorage.getItem("kaibez_auth_token")) return <Navigate to="/login" replace/>;
+  return <Dashboard onExit={() => { sessionStorage.removeItem("kaibez_auth_token"); navigate("/login", { replace: true }); }}/>;
 }
 
 export default function App() {

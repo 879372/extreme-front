@@ -321,7 +321,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
   const pendingCharges = charges.filter(charge => charge.status === "Pendente");
 
   const loadClients = async () => {
-    const token = sessionStorage.getItem("extreme_auth_token");
+    const token = sessionStorage.getItem("kaibez_auth_token");
     setLoadingClients(true);
     setClientsError("");
     try {
@@ -342,7 +342,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
   useEffect(() => { void loadClients(); }, []);
 
   useEffect(() => {
-    const token = sessionStorage.getItem("extreme_auth_token");
+    const token = sessionStorage.getItem("kaibez_auth_token");
     Promise.all([
       fetch(`${apiUrl}/api/charges/`, { headers: { Authorization: `Token ${token}` } }),
       fetch(`${apiUrl}/api/billing-settings/`, { headers: { Authorization: `Token ${token}` } }),
@@ -356,7 +356,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
   }, []);
 
   const createCharge = async (client: Client) => {
-    const token = sessionStorage.getItem("extreme_auth_token");
+    const token = sessionStorage.getItem("kaibez_auth_token");
     const now = new Date();
     const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const dueDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(Math.min(client.billing_day || 1, lastDay)).padStart(2, "0")}`;
@@ -368,7 +368,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
   };
 
   const markAsPaid = async (charge: Charge) => {
-    const token = sessionStorage.getItem("extreme_auth_token");
+    const token = sessionStorage.getItem("kaibez_auth_token");
     const response = await fetch(`${apiUrl}/api/charges/${charge.id}/`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Token ${token}` }, body: JSON.stringify({ status: "Pago" }) });
     if (!response.ok) { setNotice("Não foi possível dar baixa."); return; }
     const updated: Charge = await response.json();
@@ -378,7 +378,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
 
   const saveBillingSettings = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const token = sessionStorage.getItem("extreme_auth_token");
+    const token = sessionStorage.getItem("kaibez_auth_token");
     const method = billingSettings.id ? "PATCH" : "POST";
     const endpoint = billingSettings.id ? `${apiUrl}/api/billing-settings/${billingSettings.id}/` : `${apiUrl}/api/billing-settings/`;
     const response = await fetch(endpoint, { method, headers: { "Content-Type": "application/json", Authorization: `Token ${token}` }, body: JSON.stringify(billingSettings) });
@@ -393,7 +393,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
     setSavingClient(true);
     setClientsError("");
     try {
-      const token = sessionStorage.getItem("extreme_auth_token");
+      const token = sessionStorage.getItem("kaibez_auth_token");
       const company = String(form.get("company"));
       const email = String(form.get("email") || "").trim();
       const response = await fetch(`${apiUrl}/api/clients/`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Token ${token}` }, body: JSON.stringify({ full_name: form.get("name"), company, email: email || null, phone: form.get("phone"), service: form.get("service"), monthly_value: parseBRL(form.get("value")), system_url: form.get("system_url"), billing_day: Number(form.get("billing_day")), status: "Onboarding" }) });
